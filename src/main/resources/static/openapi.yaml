@@ -1,0 +1,999 @@
+openapi: 3.0.3
+info:
+  title: SB Rent MVP API
+  version: 0.0.1
+  description: Basic REST API for SB Rent MVP property, property type, media, and photo album resources.
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+tags:
+  - name: Health
+  - name: Property Types
+  - name: Properties
+  - name: Media
+  - name: Photo Albums
+paths:
+  /api/health:
+    get:
+      tags:
+        - Health
+      summary: Check application health
+      operationId: getHealth
+      responses:
+        "200":
+          description: Application is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+              example:
+                status: UP
+
+  /api/property-types:
+    get:
+      tags:
+        - Property Types
+      summary: List property types
+      operationId: listPropertyTypes
+      responses:
+        "200":
+          description: Property types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PropertyTypeResponse"
+    post:
+      tags:
+        - Property Types
+      summary: Create property type
+      operationId: createPropertyType
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PropertyTypeRequest"
+      responses:
+        "201":
+          description: Property type created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyTypeResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+  /api/property-types/active:
+    get:
+      tags:
+        - Property Types
+      summary: List active property types
+      operationId: listActivePropertyTypes
+      responses:
+        "200":
+          description: Active property types ordered by sort order
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PropertyTypeResponse"
+
+  /api/property-types/{id}:
+    get:
+      tags:
+        - Property Types
+      summary: Get property type by ID
+      operationId: getPropertyTypeById
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Property type
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyTypeResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags:
+        - Property Types
+      summary: Update property type
+      operationId: updatePropertyType
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PropertyTypeRequest"
+      responses:
+        "200":
+          description: Property type updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyTypeResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags:
+        - Property Types
+      summary: Delete property type
+      operationId: deletePropertyType
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Property type deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/property-types/code/{code}:
+    get:
+      tags:
+        - Property Types
+      summary: Get property type by code
+      operationId: getPropertyTypeByCode
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+          example: APARTMENT
+      responses:
+        "200":
+          description: Property type
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyTypeResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/properties:
+    get:
+      tags:
+        - Properties
+      summary: List properties
+      operationId: listProperties
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/PropertyStatus"
+      responses:
+        "200":
+          description: Properties
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PropertyResponse"
+    post:
+      tags:
+        - Properties
+      summary: Create property
+      operationId: createProperty
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PropertyRequest"
+      responses:
+        "201":
+          description: Property created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/properties/active:
+    get:
+      tags:
+        - Properties
+      summary: List active properties with details
+      operationId: listActiveProperties
+      responses:
+        "200":
+          description: Active properties
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PropertyResponse"
+
+  /api/properties/{id}:
+    get:
+      tags:
+        - Properties
+      summary: Get property by ID
+      operationId: getPropertyById
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Property
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags:
+        - Properties
+      summary: Update property
+      operationId: updateProperty
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PropertyRequest"
+      responses:
+        "200":
+          description: Property updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags:
+        - Properties
+      summary: Delete property
+      operationId: deleteProperty
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Property deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/properties/slug/{slug}:
+    get:
+      tags:
+        - Properties
+      summary: Get property by slug
+      operationId: getPropertyBySlug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+          example: cozy-apartment-center
+      responses:
+        "200":
+          description: Property
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/properties/property-type/{propertyTypeId}:
+    get:
+      tags:
+        - Properties
+      summary: List properties by property type
+      operationId: listPropertiesByPropertyType
+      parameters:
+        - name: propertyTypeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Properties for the property type
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PropertyResponse"
+
+  /api/properties/price-range:
+    get:
+      tags:
+        - Properties
+      summary: List properties by price range
+      operationId: listPropertiesByPriceRange
+      parameters:
+        - name: minPrice
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+          example: 300000
+        - name: maxPrice
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+          example: 1000000
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/PropertyStatus"
+          example: ACTIVE
+      responses:
+        "200":
+          description: Properties within the price range
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PropertyResponse"
+
+  /api/media:
+    get:
+      tags:
+        - Media
+      summary: List media
+      operationId: listMedia
+      responses:
+        "200":
+          description: Media files
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MediaResponse"
+    post:
+      tags:
+        - Media
+      summary: Create media
+      operationId: createMedia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MediaRequest"
+      responses:
+        "201":
+          description: Media created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/media/{id}:
+    get:
+      tags:
+        - Media
+      summary: Get media by ID
+      operationId: getMediaById
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Media
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags:
+        - Media
+      summary: Update media
+      operationId: updateMedia
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MediaRequest"
+      responses:
+        "200":
+          description: Media updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags:
+        - Media
+      summary: Delete media
+      operationId: deleteMedia
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Media deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/media/property/{propertyId}:
+    get:
+      tags:
+        - Media
+      summary: List media by property
+      operationId: listMediaByProperty
+      parameters:
+        - $ref: "#/components/parameters/PropertyId"
+      responses:
+        "200":
+          description: Property media ordered by sort order
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MediaResponse"
+
+  /api/media/property/{propertyId}/cover:
+    get:
+      tags:
+        - Media
+      summary: Get cover media by property
+      operationId: getCoverMediaByProperty
+      parameters:
+        - $ref: "#/components/parameters/PropertyId"
+      responses:
+        "200":
+          description: Cover media
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/media/property/{propertyId}/type/{mediaType}:
+    get:
+      tags:
+        - Media
+      summary: List media by property and type
+      operationId: listMediaByPropertyAndType
+      parameters:
+        - $ref: "#/components/parameters/PropertyId"
+        - name: mediaType
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/MediaType"
+      responses:
+        "200":
+          description: Property media for the selected type
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MediaResponse"
+
+  /api/media/property/{propertyId}/photos:
+    get:
+      tags:
+        - Media
+      summary: List photo media by property
+      operationId: listPhotoMediaByProperty
+      parameters:
+        - $ref: "#/components/parameters/PropertyId"
+      responses:
+        "200":
+          description: Photo and 360 photo media
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MediaResponse"
+
+  /api/media/album/{albumId}:
+    get:
+      tags:
+        - Media
+      summary: List media by album
+      operationId: listMediaByAlbum
+      parameters:
+        - name: albumId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Album media ordered by sort order
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MediaResponse"
+
+  /api/photo-albums:
+    get:
+      tags:
+        - Photo Albums
+      summary: List photo albums
+      operationId: listPhotoAlbums
+      responses:
+        "200":
+          description: Photo albums
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PhotoAlbumResponse"
+    post:
+      tags:
+        - Photo Albums
+      summary: Create photo album
+      operationId: createPhotoAlbum
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PhotoAlbumRequest"
+      responses:
+        "201":
+          description: Photo album created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotoAlbumResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/photo-albums/{id}:
+    get:
+      tags:
+        - Photo Albums
+      summary: Get photo album by ID
+      operationId: getPhotoAlbumById
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Photo album
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotoAlbumResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags:
+        - Photo Albums
+      summary: Update photo album
+      operationId: updatePhotoAlbum
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PhotoAlbumRequest"
+      responses:
+        "200":
+          description: Photo album updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotoAlbumResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags:
+        - Photo Albums
+      summary: Delete photo album
+      operationId: deletePhotoAlbum
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Photo album deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/photo-albums/property/{propertyId}:
+    get:
+      tags:
+        - Photo Albums
+      summary: List photo albums by property
+      operationId: listPhotoAlbumsByProperty
+      parameters:
+        - $ref: "#/components/parameters/PropertyId"
+      responses:
+        "200":
+          description: Photo albums ordered by sort order
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PhotoAlbumResponse"
+
+  /api/photo-albums/property/{propertyId}/active:
+    get:
+      tags:
+        - Photo Albums
+      summary: List active photo albums by property
+      operationId: listActivePhotoAlbumsByProperty
+      parameters:
+        - $ref: "#/components/parameters/PropertyId"
+      responses:
+        "200":
+          description: Active photo albums ordered by sort order
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PhotoAlbumResponse"
+
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PropertyId:
+      name: propertyId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+          example: 404
+        error:
+          type: string
+          example: Not Found
+        message:
+          type: string
+      required:
+        - timestamp
+        - status
+        - error
+        - message
+
+    PropertyStatus:
+      type: string
+      enum:
+        - ACTIVE
+        - INACTIVE
+        - DRAFT
+        - ARCHIVED
+
+    MediaType:
+      type: string
+      enum:
+        - PHOTO
+        - VIDEO
+        - PHOTO_360
+        - FLOOR_PLAN
+
+    PropertyTypeRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          example: APARTMENT
+        name:
+          type: string
+          example: Apartment
+        description:
+          type: string
+        icon:
+          type: string
+        sortOrder:
+          type: integer
+          format: int32
+          default: 0
+        isActive:
+          type: boolean
+          default: true
+      required:
+        - code
+        - name
+
+    PropertyTypeResponse:
+      allOf:
+        - $ref: "#/components/schemas/PropertyTypeRequest"
+        - type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+          required:
+            - id
+            - sortOrder
+            - isActive
+            - createdAt
+            - updatedAt
+
+    PropertyRequest:
+      type: object
+      properties:
+        ownerId:
+          type: string
+          format: uuid
+        contactId:
+          type: string
+          format: uuid
+        locationId:
+          type: string
+          format: uuid
+        propertyTypeId:
+          type: string
+          format: uuid
+        title:
+          type: string
+          example: Cozy apartment in city center
+        shortDescription:
+          type: string
+        fullDescription:
+          type: string
+        status:
+          $ref: "#/components/schemas/PropertyStatus"
+        areaM2:
+          type: number
+          format: decimal
+          example: 48.5
+        roomsCount:
+          type: integer
+          format: int32
+        bathroomsCount:
+          type: integer
+          format: int32
+        floorNumber:
+          type: integer
+          format: int32
+        maxGuests:
+          type: integer
+          format: int32
+        yearBuilt:
+          type: integer
+          format: int32
+        slug:
+          type: string
+          example: cozy-apartment-center
+        metaTitle:
+          type: string
+        metaDescription:
+          type: string
+        basePriceCents:
+          type: integer
+          format: int64
+          example: 500000
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+          default: USD
+        publishedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+          format: uuid
+        updatedBy:
+          type: string
+          format: uuid
+      required:
+        - ownerId
+        - locationId
+        - propertyTypeId
+        - title
+
+    PropertyResponse:
+      allOf:
+        - $ref: "#/components/schemas/PropertyRequest"
+        - type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            propertyTypeCode:
+              type: string
+            propertyTypeName:
+              type: string
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+          required:
+            - id
+            - status
+            - currency
+            - createdAt
+            - updatedAt
+
+    MediaRequest:
+      type: object
+      properties:
+        propertyId:
+          type: string
+          format: uuid
+        albumId:
+          type: string
+          format: uuid
+        mediaType:
+          $ref: "#/components/schemas/MediaType"
+        url:
+          type: string
+          example: https://example.com/media/property-photo.jpg
+        fileName:
+          type: string
+          example: property-photo.jpg
+        fileSizeBytes:
+          type: integer
+          format: int64
+        mimeType:
+          type: string
+          example: image/jpeg
+        width:
+          type: integer
+          format: int32
+        height:
+          type: integer
+          format: int32
+        durationSeconds:
+          type: integer
+          format: int32
+        sortOrder:
+          type: integer
+          format: int32
+          default: 0
+        isCover:
+          type: boolean
+          default: false
+        altText:
+          type: string
+      required:
+        - propertyId
+        - mediaType
+        - url
+
+    MediaResponse:
+      allOf:
+        - $ref: "#/components/schemas/MediaRequest"
+        - type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            createdAt:
+              type: string
+              format: date-time
+          required:
+            - id
+            - sortOrder
+            - isCover
+            - createdAt
+
+    PhotoAlbumRequest:
+      type: object
+      properties:
+        propertyId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Interior
+        description:
+          type: string
+        sortOrder:
+          type: integer
+          format: int32
+          default: 0
+        isActive:
+          type: boolean
+          default: true
+      required:
+        - propertyId
+        - name
+
+    PhotoAlbumResponse:
+      allOf:
+        - $ref: "#/components/schemas/PhotoAlbumRequest"
+        - type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+          required:
+            - id
+            - sortOrder
+            - isActive
+            - createdAt
+            - updatedAt
